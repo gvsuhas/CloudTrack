@@ -1,16 +1,27 @@
-# React + Vite
+# CloudTrack frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React client displays a cloud inventory and calculates cost estimates from the resources in view. See the [project README](../README.md) for database setup, API routes and screenshots.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the API on port 5000 using the [backend instructions](../README.md#run-locally). From the client directory, run these commands.
 
-## React Compiler
+```powershell
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open the local URL printed by Vite. The [development proxy](vite.config.js) forwards requests under `/api` to Express. Keep the MongoDB URI and JWT signing key in the server environment.
 
-## Expanding the ESLint configuration
+## Where to make changes
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Area | Files and behavior |
+| --- | --- |
+| Session | [AuthContext.jsx](src/context/AuthContext.jsx) restores the signed-in user and handles demo access. [api.js](src/services/api.js) handles requests and session expiry. |
+| Inventory | [App.jsx](src/App.jsx) loads saved rows and adds read-only samples when selected. [inventory.js](src/data/inventory.js) filters rows and adds costs in cents. |
+| Resource management | [Resources.jsx](src/pages/Resources.jsx) filters and paginates the table. [ResourceForm.jsx](src/pages/ResourceForm.jsx) handles creation and editing. |
+| Reporting | [Dashboard.jsx](src/pages/Dashboard.jsx) and [Analytics.jsx](src/pages/Analytics.jsx) use the same inventory. [Profile.jsx](src/pages/Profile.jsx) reports personal totals separately. |
+
+## Check a change
+
+Run `npm run lint` and `npm run build`. With a fresh personal account, add a $185 resource. The five examples bring the total to $792.50. Clear the sample checkbox and confirm that only the $185 entry remains across the three inventory views. Refresh to check persistence and remember that the checkbox resets on reload.
