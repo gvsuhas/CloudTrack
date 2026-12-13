@@ -1,116 +1,66 @@
-import {
-  Server,
-  Activity,
-  CircleStop,
-  Wallet,
-} from "lucide-react";
-
+import { useSession } from "../context/session";
+import { Server, Activity, CircleStop, Wallet } from "lucide-react";
 import StatCard from "../components/StatCard";
-import CostChart from "../components/CostChart";
-import ProviderChart from "../components/ProviderChart";
 import ResourceTable from "../components/ResourceTable";
-
-import { monthlyCosts, providerData } from "../data/mockData";
+import ProviderChart from "../components/ProviderChart";
+import CostChart from "../components/CostChart";
+import { total } from "../data/inventory";
 import { formatCurrency } from "../utils/formatCurrency";
 
-function Dashboard() {
-  // Calculate total resources
-  const totalResources = providerData.reduce(
-    (sum, provider) => sum + provider.value,
-    0
-  );
-
-  // Sample resource statistics
-  const runningResources = 18;
-  const stoppedResources = totalResources - runningResources;
-
-  // Get latest monthly cost
-  const currentCost = monthlyCosts.at(-1)?.cost ?? 0;
-
-  const statistics = [
-    {
-      title: "Total Resources",
-      value: totalResources,
-      icon: <Server size={23} />,
-      color: "text-blue-600",
-      background: "bg-blue-50",
-    },
-    {
-      title: "Running Resources",
-      value: runningResources,
-      icon: <Activity size={23} />,
-      color: "text-emerald-600",
-      background: "bg-emerald-50",
-    },
-    {
-      title: "Stopped Resources",
-      value: stoppedResources,
-      icon: <CircleStop size={23} />,
-      color: "text-red-500",
-      background: "bg-red-50",
-    },
-    {
-      title: "Estimated Monthly Cost",
-      value: formatCurrency(currentCost),
-      icon: <Wallet size={23} />,
-      color: "text-purple-600",
-      background: "bg-purple-50",
-    },
-  ];
-
+export default function Dashboard({ rows, preview, sampleControl }) {
+  const { user } = useSession();
+  const count = (status) => rows.filter((r) => r.status === status).length;
   return (
     <div className="space-y-7">
-
-      {/* Page Heading */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">
-          Dashboard
-        </h1>
-
-        <p className="text-slate-500 mt-2">
-          Welcome back, Suhas! Here's your cloud overview.
-        </p>
-
-        <p className="text-xs text-slate-400 mt-1">
-          Showing sample data
+        <h1 className="text-3xl font-bold">Dashboard</h1>
+        <p className="mt-2 text-slate-500">
+          Welcome back, {user.name}! {preview ? "Sample inventory" : "Inventory"} · {count("Pending")} pending
         </p>
       </div>
-
-      {/* Statistics Cards */}
-      <div
-        className="grid grid-cols-1 sm:grid-cols-2
-        xl:grid-cols-4 gap-5"
-      >
-        {statistics.map((item) => (
-          <StatCard
-            key={item.title}
-            {...item}
-          />
-        ))}
+      {sampleControl}
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          title="Total resources"
+          value={rows.length}
+          icon={<Server />}
+          color="text-blue-600"
+          background="bg-blue-50"
+        />
+        <StatCard
+          title="Running"
+          value={count("Running")}
+          icon={<Activity />}
+          color="text-emerald-600"
+          background="bg-emerald-50"
+        />
+        <StatCard
+          title="Stopped"
+          value={count("Stopped")}
+          icon={<CircleStop />}
+          color="text-red-600"
+          background="bg-red-50"
+        />
+        <StatCard
+          title="Estimated monthly cost"
+          value={formatCurrency(total(rows))}
+          icon={<Wallet />}
+          color="text-purple-600"
+          background="bg-purple-50"
+        />
       </div>
-
-      {/* Interactive Analytics Charts */}
-      <div
-        className="grid grid-cols-1 xl:grid-cols-3 gap-6"
-      >
-        {/* Monthly Cost Chart */}
-        <div className="xl:col-span-2 min-w-0">
-          <CostChart />
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <CostChart rows={rows} demo={preview || user.demo} />
         </div>
-
-        {/* Cloud Provider Distribution */}
-        <div className="min-w-0">
-          <ProviderChart />
-        </div>
+        <ProviderChart rows={rows} />
       </div>
-
-      {/* Recent Cloud Resources */}
-      <div>
-        <ResourceTable />
-      </div>
-
+      <p className="text-sm text-slate-500">
+        {preview ? "These sample resources and illustrative costs are for preview only." : user.demo
+          ? "The six-month curve is illustrative. Inventory edits update current totals only."
+          : "Estimates include the entered cost of every resource, including stopped resources."}
+      </p>
+      <ResourceTable preview={preview} rows={rows.slice(0, 10)} />
     </div>
   );
 }
-
-export default Dashboard;

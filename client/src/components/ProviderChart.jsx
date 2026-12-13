@@ -1,103 +1,48 @@
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import { PieChart, Pie, Tooltip, ResponsiveContainer } from "recharts";
+import { providers, colors } from "../data/inventory";
 
-import { providerData } from "../data/mockData";
-
-function ProviderChart() {
-  const total = providerData.reduce(
-    (sum, provider) => sum + provider.value,
-    0
-  );
-
+export default function ProviderChart({ rows }) {
+  const data = providers.map((name, i) => ({
+    name,
+    fill: colors[i],
+    value: rows.filter((r) => r.provider === name).length,
+  }));
   return (
-    <div className="bg-white rounded-2xl border border-slate-200
-      shadow-sm p-6 min-w-0">
-
-      <h2 className="text-lg font-bold text-slate-900">
-        Cloud Providers
-      </h2>
-
-      <p className="text-sm text-slate-500 mt-1">
-        Resource distribution
-      </p>
-
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="text-lg font-bold">Cloud providers</h2>
+      <p className="text-sm text-slate-500">Resource distribution</p>
       <div className="relative h-56">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={providerData}
-              cx="50%"
-              cy="50%"
-              innerRadius={65}
-              outerRadius={90}
-              paddingAngle={4}
-              dataKey="value"
-              nameKey="name"
-              stroke="none"
-            >
-              {providerData.map((entry) => (
-                <Cell
-                  key={entry.name}
-                  fill={entry.color}
-                />
-              ))}
-            </Pie>
-
-            <Tooltip
-              contentStyle={{
-                borderRadius: "12px",
-                border: "1px solid #E2E8F0",
-              }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-
-        <div className="absolute inset-0 flex flex-col
-          justify-center items-center pointer-events-none">
-          <h3 className="text-3xl font-bold text-slate-900">
-            {total}
-          </h3>
-
-          <p className="text-xs text-slate-500">
-            Resources
-          </p>
+        {rows.length > 0 && (
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data.filter((x) => x.value)}
+                dataKey="value"
+                nameKey="name"
+                innerRadius="60%"
+                outerRadius="85%"
+                paddingAngle={3}
+              />
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
+        )}
+        <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
+          <strong className="text-3xl">{rows.length}</strong>Resources
         </div>
       </div>
-
-      <div className="space-y-3">
-        {providerData.map((provider) => (
-          <div
-            key={provider.name}
-            className="flex items-center justify-between"
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: provider.color }}
-              />
-
-              <span className="text-sm text-slate-600">
-                {provider.name}
-              </span>
-            </div>
-
-            <span className="text-sm font-semibold text-slate-800">
-              {provider.value} (
-              {total
-                ? ((provider.value / total) * 100).toFixed(1)
-                : 0}
-              %)
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
+      {data.map((g) => (
+        <div key={g.name} className="mt-3 flex items-center gap-2 text-sm">
+          <span
+            className="size-3 rounded-full"
+            style={{ background: g.fill }}
+          />
+          {g.name}
+          <span className="ml-auto">
+            {g.value} ({((100 * g.value) / (rows.length || 1)).toFixed(1)}%)
+          </span>
+        </div>
+      ))}
+    </section>
   );
 }
-
-export default ProviderChart;

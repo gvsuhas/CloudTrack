@@ -1,3 +1,4 @@
+import { useSession } from "../context/session";
 import { NavLink } from "react-router-dom";
 import {
   Cloud,
@@ -32,6 +33,7 @@ const menuItems = [
 ];
 
 function Sidebar({ isOpen, onClose }) {
+  const { user } = useSession();
   return (
     <>
       {isOpen && (
@@ -110,16 +112,14 @@ function Sidebar({ isOpen, onClose }) {
         <div className="p-5 border-t border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-semibold">
-              GS
+              {user.name.slice(0, 2).toUpperCase()}
             </div>
 
             <div>
-              <p className="text-sm font-semibold">
-                G.V. Suhas
-              </p>
+              <p className="text-sm font-semibold">{user.name}</p>
 
               <p className="text-xs text-slate-400">
-                Demo Account
+                {user.demo ? "Demo Account" : "Personal account"}
               </p>
             </div>
           </div>

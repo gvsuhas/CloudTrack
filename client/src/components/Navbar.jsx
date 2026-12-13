@@ -1,7 +1,9 @@
+import { useSession } from "../context/session";
 import { Menu, ChevronRight, UserRound } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 function Navbar({ onMenuClick }) {
+  const { user } = useSession();
   const location = useLocation();
 
   const pageTitles = {
@@ -34,43 +36,35 @@ function Navbar({ onMenuClick }) {
             Workspace
           </span>
 
-          <ChevronRight
-            size={16}
-            className="hidden sm:block text-slate-400"
-          />
+          <ChevronRight size={16} className="hidden sm:block text-slate-400" />
 
-          <span className="font-semibold text-slate-800">
-            {currentPage}
-          </span>
+          <span className="font-semibold text-slate-800">{currentPage}</span>
         </div>
       </div>
 
       {/* Right Section */}
       <div className="flex items-center gap-5">
-        <span className="hidden sm:flex items-center gap-2
+        <span
+          className="hidden sm:flex items-center gap-2
           bg-blue-50 text-blue-700 text-xs font-medium
           px-3 py-1.5 rounded-full"
         >
-          Demo Workspace
+          {user.demo ? "Demo Workspace" : "My workspace"}
         </span>
 
-        <Link
-          to="/profile"
-          className="flex items-center gap-3"
-        >
-          <div className="w-10 h-10 rounded-full bg-blue-100
+        <Link to="/profile" className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-full bg-blue-100
             text-blue-600 flex items-center justify-center"
           >
             <UserRound size={21} />
           </div>
 
           <div className="hidden md:block">
-            <p className="text-sm font-semibold text-slate-800">
-              G.V. Suhas
-            </p>
+            <p className="text-sm font-semibold text-slate-800">{user.name}</p>
 
             <p className="text-xs text-slate-500">
-              Demo Account
+              {user.demo ? "Demo Account" : "Personal account"}
             </p>
           </div>
         </Link>
