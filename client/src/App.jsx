@@ -1,70 +1,57 @@
-import { Cloud, CheckCircle2, Server, Database, Shield } from "lucide-react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+
+import { Toaster } from "react-hot-toast";
+import MainLayout from "./layouts/MainLayout";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-6">
+    <BrowserRouter>
+      <Toaster position="top-right" />
 
-      <div className="text-center">
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route index element={<Dashboard />} />
 
-        {/* CloudTrack Logo */}
-        <div className="flex justify-center mb-6">
-          <div className="bg-blue-600/10 border border-blue-500/20 p-6 rounded-3xl">
-            <Cloud size={72} className="text-blue-500" />
-          </div>
-        </div>
+          <Route
+            path="/resources"
+            element={
+              <h1 className="text-3xl font-bold">
+                Resources
+              </h1>
+            }
+          />
 
-        {/* Application Name */}
-        <h1 className="text-5xl md:text-7xl font-bold text-white tracking-tight">
-          Cloud<span className="text-blue-500">Track</span>
-        </h1>
+          <Route
+            path="/analytics"
+            element={
+              <h1 className="text-3xl font-bold">
+                Analytics
+              </h1>
+            }
+          />
 
-        {/* Description */}
-        <p className="text-slate-400 text-lg mt-4">
-          Cloud Resource Management Dashboard
-        </p>
+          <Route
+            path="/profile"
+            element={
+              <h1 className="text-3xl font-bold">
+                Profile
+              </h1>
+            }
+          />
 
-        <p className="text-slate-500 text-sm mt-2">
-          Monitor resources. Track costs. Manage infrastructure.
-        </p>
-
-        {/* Feature Icons */}
-        <div className="flex justify-center gap-8 mt-10">
-
-          <div className="flex flex-col items-center gap-2">
-            <Server size={28} className="text-blue-400" />
-            <span className="text-slate-400 text-sm">
-              Resources
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center gap-2">
-            <Database size={28} className="text-purple-400" />
-            <span className="text-slate-400 text-sm">
-              Storage
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center gap-2">
-            <Shield size={28} className="text-emerald-400" />
-            <span className="text-slate-400 text-sm">
-              Security
-            </span>
-          </div>
-
-        </div>
-
-        {/* Setup Status */}
-        <div className="inline-flex items-center gap-2 mt-10 px-5 py-3
-          rounded-full bg-emerald-500/10 border border-emerald-500/20
-          text-emerald-400 text-sm">
-
-          <CheckCircle2 size={18} />
-          Frontend initialized successfully
-
-        </div>
-
-      </div>
-    </div>
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
